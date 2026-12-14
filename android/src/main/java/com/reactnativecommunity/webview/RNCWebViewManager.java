@@ -72,7 +72,7 @@ import com.facebook.react.common.build.ReactBuildConfig;
 import com.facebook.react.module.annotations.ReactModule;
 import com.facebook.react.uimanager.SimpleViewManager;
 import com.facebook.react.uimanager.ThemedReactContext;
-import com.facebook.react.uimanager.UIManagerModule;
+import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.annotations.ReactProp;
 import com.facebook.react.uimanager.events.ContentSizeChangeEvent;
 import com.facebook.react.uimanager.events.Event;
@@ -1759,10 +1759,14 @@ public class RNCWebViewManager extends SimpleViewManager<WebView> {
     }
 
     protected void dispatchEvent(WebView webView, Event event) {
+      // UIManagerModule is null in the New Architecture (bridgeless, default since RN 0.76);
+      // UIManagerHelper finds the dispatcher in both architectures (RN 0.65+).
       ReactContext reactContext = (ReactContext) webView.getContext();
       EventDispatcher eventDispatcher =
-        reactContext.getNativeModule(UIManagerModule.class).getEventDispatcher();
-      eventDispatcher.dispatchEvent(event);
+        UIManagerHelper.getEventDispatcherForReactTag(reactContext, webView.getId());
+      if (eventDispatcher != null) {
+        eventDispatcher.dispatchEvent(event);
+      }
     }
 
     protected void cleanupCallbacksAndDestroy() {
