@@ -1633,7 +1633,15 @@ public class RNCWebViewManager extends SimpleViewManager<WebView> {
       ReactContext reactContext = (ReactContext) this.getContext();
 
       if (reactContext != null) {
-        mCatalystInstance = reactContext.getCatalystInstance();
+        CatalystInstance catalystInstance = reactContext.getCatalystInstance();
+        // The New Architecture (bridgeless) returns a stub whose callFunction throws
+        // UnsupportedOperationException. Leave it null there, so onMessage and
+        // onShouldStartLoadWithRequest go through the event path instead. A class-name
+        // check, because ReactContext.isBridgeless() does not exist on older React Native.
+        if (catalystInstance != null
+          && !catalystInstance.getClass().getSimpleName().startsWith("Bridgeless")) {
+          mCatalystInstance = catalystInstance;
+        }
       }
     }
 
